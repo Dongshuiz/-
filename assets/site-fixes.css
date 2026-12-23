@@ -283,3 +283,20 @@ body.is-focused .planet .plabel {
 @media (max-width: 900px) {
   #publish-btn { right: 14px; bottom: 14px; }
 }
+/* 外部作品链接 */
+.wrow-links { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wrow-download {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid #ff6a1a;
+  background: #ff6a1a;
+  color: #120803;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.wrow-download:hover { background: #ff8a4a; }
+.wrow-download.ghost { background: transparent; color: #e8e2d4; border-color: rgba(232, 226, 212, .28); }
+.wrow-download.ghost:hover { border-color: #ff6a1a; color: #ff8a4a; }

@@ -41,18 +41,27 @@
       worksSec.querySelectorAll(".work").forEach(function (n) { n.remove(); });
       var html = works.map(function (w, i) {
         var no = String(i + 1).padStart(2, "0");
-        var href = w.tool ? "./#/s/works/" + encodeURIComponent(w.tool) : "./";
-        var label = w.tool ? "打开工具" : "打开星系";
+        var href = "./", label = "打开星系", ext = "";
+        if (w.url) {
+          href = w.url; label = w.url_label || "打开";
+          ext = ' target="_blank" rel="noopener"';
+        } else if (w.tool) {
+          href = "./#/s/works/" + encodeURIComponent(w.tool); label = "打开工具";
+        }
+        var repo = w.repo || "https://github.com/Dongshuiz/-";
+        var brief = w.brief
+          ? '<a href="' + esc(w.brief) + '" target="_blank" rel="noopener">' + esc(w.brief_label || "看介绍") + " ↗</a>"
+          : "";
         return (
           '<article class="work">' +
             '<figure><span class="idx">' + no + " / " + String(works.length).padStart(2, "0") + "</span>" +
-              '<img src="' + esc(w.img) + '" width="640" height="420" decoding="async" alt="' + esc(w.name) + ' 的界面示意图"></figure>' +
+              '<img src="' + esc(w.img) + '" width="640" height="420" decoding="async" alt="' + esc(w.name) + ' 界面"></figure>' +
             '<div class="work-body">' +
               "<h3>" + esc(w.name) + "</h3>" +
               '<p class="meta"><span>' + esc(w.role || "设计 / 前端") + "</span><span>" + esc(w.period || "2026") + "</span><span>" + esc(w.stack) + "</span></p>" +
               (w.story ? '<div class="work-story"><p>' + esc(w.story) + "</p></div>" : "") +
-              '<div class="links"><a href="' + href + '">' + label + " ↗</a>" +
-              '<a href="https://github.com/Dongshuiz/-" target="_blank" rel="noopener">看仓库 ↗</a></div>' +
+              '<div class="links"><a href="' + esc(href) + '"' + ext + '>' + esc(label) + " ↗</a>" +
+              '<a href="' + esc(repo) + '" target="_blank" rel="noopener">看仓库 ↗</a>' + brief + "</div>" +
             "</div>" +
           "</article>"
         );

@@ -40,15 +40,6 @@
     var box = document.createElement("div");
     box.id = "hero-extra";
     box.innerHTML =
-      '<p class="hx-proof">' +
-        '<span><b>GPA 3.7</b> / 4.0</span>' +
-        '<span class="hx-dot" aria-hidden="true"></span>' +
-        '<span><b>校程序赛</b> 三等奖</span>' +
-        '<span class="hx-dot" aria-hidden="true"></span>' +
-        '<span><b>CET-6</b> 528</span>' +
-        '<span class="hx-dot" aria-hidden="true"></span>' +
-        '<span><b>' + works + '</b> 个上线作品</span>' +
-      '</p>' +
       '<nav class="hx-nav" aria-label="板块快捷导航">' +
         '<a href="#/s/works"><i>01</i>作品<b>' + works + '</b></a>' +
         '<a href="#/s/skills"><i>02</i>能力<b>' + meters + '</b></a>' +
@@ -87,11 +78,40 @@
     if (!dock) return;
     var works = data.works || [];
     $all(".wrow", dock).forEach(function (row) {
-      if (row.querySelector(".wrow-note")) return;
       var title = row.querySelector("h3");
       if (!title) return;
       var work = works.filter(function (w) { return w.name === title.textContent.trim(); })[0];
-      if (!work || !work.note) return;
+      if (!work) return;
+
+      // 外部作品：把「你正站在里面」换成下载 / 介绍按钮
+      if (work.url && !row.querySelector(".wrow-download")) {
+        var status = $all("span", row).filter(function (s) {
+          return (s.textContent || "").trim() === "你正站在里面";
+        })[0];
+        if (status) {
+          var wrap = document.createElement("span");
+          wrap.className = "wrow-links";
+          var a1 = document.createElement("a");
+          a1.className = "wrow-download";
+          a1.href = work.url;
+          a1.target = "_blank";
+          a1.rel = "noopener";
+          a1.textContent = work.panel_url_label || "下载";
+          wrap.appendChild(a1);
+          if (work.brief) {
+            var a2 = document.createElement("a");
+            a2.className = "wrow-download ghost";
+            a2.href = work.brief;
+            a2.target = "_blank";
+            a2.rel = "noopener";
+            a2.textContent = work.panel_brief_label || "看 PPT";
+            wrap.appendChild(a2);
+          }
+          status.parentNode.replaceChild(wrap, status);
+        }
+      }
+
+      if (row.querySelector(".wrow-note") || !work.note) return;
       var body = row.lastElementChild;
       if (!body) return;
       var p = document.createElement("p");
@@ -101,12 +121,26 @@
     });
   }
 
+  function pruneIntros() {
+    var dock = $(".dock");
+    if (!dock) return;
+    $all(".dock-body > p", dock).forEach(function (p) {
+      var text = (p.textContent || "").trim();
+      if (text.indexOf("成绩不算顶尖") === 0 || text.indexOf("代码之外") === 0) {
+        p.style.display = "none";
+      }
+    });
+  }
+
   /* ---------- 焦点与状态 ---------- */
   function setState() {
     var key = sectionKey();
     var focused = !!key;
     document.body.classList.toggle("is-focused", focused);
     document.body.classList.toggle("is-admin", isAdmin());
+    if (!isAdmin()) {
+      try { sessionStorage.removeItem("zjw-orbit-gate"); } catch (e) {}
+    }
     setupPublish();
 
     if (focused && !lastPlanet) {
@@ -196,7 +230,7 @@
         return x.id === w.id || x.name === w.name;
       })[0];
       if (s) {
-        ["story", "note", "role", "period", "detail"].forEach(function (k) {
+        ["story", "note", "role", "period", "detail", "url", "url_label", "panel_url_label", "repo", "brief", "brief_label", "panel_brief_label"].forEach(function (k) {
           if (!w[k] && s[k]) w[k] = s[k];
         });
       }
@@ -280,7 +314,7 @@
 
   window.addEventListener("hashchange", function () {
     setState();
-    window.setTimeout(enhanceWorks, 80);
+    window.setTimeout(function () { enhanceWorks(); pruneIntros(); }, 80);
   });
 
   document.addEventListener("keydown", function (e) {
@@ -303,6 +337,7 @@
     ensureHeroExtra();
     setState();
     enhanceWorks();
+    pruneIntros();
     var fb = document.getElementById("static-fallback");
     if (fb && $("header")) fb.remove();
 
@@ -316,6 +351,7 @@
           pending = false;
           ensureHeroExtra();
           enhanceWorks();
+          pruneIntros();
         });
       });
       mo.observe(document.body, { childList: true, subtree: true });
@@ -334,6 +370,7 @@
     tries++;
     ensureHeroExtra();
     enhanceWorks();
+    pruneIntros();
     if (sectionKey() && !$(".dock")) setState();
     var ready = $("header") && (!sectionKey() || $(".dock"));
     if (ready || tries > 40) window.clearInterval(timer);
